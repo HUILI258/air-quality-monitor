@@ -10,14 +10,39 @@
  */
 
 #include "main.h"
+#include "gpio.h"
+#include "i2c.h"
+#include "tim.h"
+#include "usart.h"
 
 /* ==================== 全局变量 ==================== */
 SensorData_t g_sensorData = {0};
 volatile uint32_t g_sysTick = 0;
 
+/* ==================== 上电 I2C 自检 ==================== */
+/* 只探测本机实际接的 3 个 7 位地址，用于接线后的第一轮排查：
+ * SCD30=0x61，BH1750=0x23，OLED=0x3C。不会修改任何设备配置。 */
+static void I2C_BootScan(uint8_t *scd30_ok, uint8_t *bh1750_ok, uint8_t *oled_ok)
+{
+    *scd30_ok = (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(0x61U << 1), 3, 20) == HAL_OK);
+    *bh1750_ok = (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(0x23U << 1), 3, 20) == HAL_OK);
+    *oled_ok = (HAL_I2C_IsDeviceReady(&hi2c1, (uint16_t)(0x3CU << 1), 3, 20) == HAL_OK);
+}
+
 /* ==================== 主函数 ==================== */
 int main(void)
 {
+    uint8_t scd30_ok, bh1750_ok, oled_ok;
+    char    i2c_line[24];
+
+    /* 首轮采样前显示 --，不要用 0 冒充有效数据 */
+    g_sensorData.temperature = -999.0f;
+    g_sensorData.humidity    = -999.0f;
+    g_sensorData.light       = -999.0f;
+    g_sensorData.distance    = -999.0f;
+    g_sensorData.co2         = -999.0f;
+    g_sensorData.noise_db    = -999.0f;
+
     /* HAL 初始化 */
     HAL_Init();
 
@@ -30,23 +55,40 @@ int main(void)
     MX_TIM3_Init();
     MX_USART1_UART_Init();
 
+    /* 上电先探测 I2C 设备，结果会显示在启动画面，便于接线排查 */
+    I2C_BootScan(&scd30_ok, &bh1750_ok, &oled_ok);
+
     /* 驱动层初始化 */
     OLED_Init();
+#if HW_ENABLE_DHT22
     DHT22_Init();
+#endif
+#if HW_ENABLE_BH1750
     BH1750_Init();           /* 光照传感器 (I2C) */
+#endif
     (void)SCD30_Init(&I2C_BUS);  /* CO2+温湿度 (I2C)，失败时 SensorTask 会把 co2 置 -999 */
     Noise_Init();            /* 噪声传感器 (ADC1) */
+#if HW_ENABLE_SR04
     SR04_Init();
+#endif
     // ESP8266_Init 移到 CloudTask 内（调度器启动后执行）
     Button_Init();
-    Buzzer_Init();           /* 蜂鸣器 */
+    Buzzer_Init();           /* 蜂鸣器（当前高电平触发） */
     LED_Init();
 
-    /* 启动画面 */
-    OLED_ShowString(0, 2, "Air Quality v1.0", 0);
-    OLED_ShowString(0, 4, "FreeRTOS Starting", 0);
+    /* 启动画面：显示当前实际接的 I2C 设备（Y=应答，-=无应答） */
+    snprintf(i2c_line, sizeof(i2c_line), "61:%c 23:%c 3C:%c",
+             scd30_ok ? 'Y' : '-', bh1750_ok ? 'Y' : '-', oled_ok ? 'Y' : '-');
+    OLED_ShowString(0, 2, "Air Quality v1.1", 0);
+    OLED_ShowString(0, 4, "I2C", 0);
+    OLED_ShowString(0, 5, i2c_line, 0);
+#if HW_ENABLE_SR04
+    OLED_ShowString(0, 6, "DIST ON", 0);
+#else
+    OLED_ShowString(0, 6, "DIST OFF", 0);
+#endif
     OLED_Refresh();
-    HAL_Delay(1500);
+    HAL_Delay(2500);
     OLED_Clear();
 
     /* 共享资源初始化（互斥量 + 队列） */

@@ -52,7 +52,11 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOA, DHT22_PIN, GPIO_PIN_SET);       /* DHT22总线空闲=高 */
   HAL_GPIO_WritePin(GPIOB, SR04_TRIG_PIN | LED_RED_PIN | LED_YELLOW_PIN
                           | LED_GREEN_PIN, GPIO_PIN_RESET);
-  HAL_GPIO_WritePin(GPIOB, BUZZER_PIN, GPIO_PIN_SET);         /* 蜂鸣器初始=高电平=关 */
+#if HW_BUZZER_ACTIVE_HIGH
+  HAL_GPIO_WritePin(GPIOB, BUZZER_PIN, GPIO_PIN_RESET);       /* 高电平触发模块：初始低=关 */
+#else
+  HAL_GPIO_WritePin(GPIOB, BUZZER_PIN, GPIO_PIN_SET);         /* 低电平触发模块：初始高=关 */
+#endif
 
   /*--- PA0: DHT22 数据线（开漏输出，模拟1-Wire双向） ---*/
   GPIO_InitStruct.Pin = DHT22_PIN;

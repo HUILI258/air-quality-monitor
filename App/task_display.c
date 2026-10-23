@@ -23,7 +23,7 @@ static void HandleKeyEvent(uint8_t msg)
     switch ((Button_Event_t)event) {
         case BTN_EVENT_SHORT:
             if (btn_id == BTN_PAGE) {
-                currentPage = (currentPage + 1) % PAGE_COUNT;
+                currentPage = (App_Page_t)((currentPage + 1) % PAGE_COUNT);
             } else if (btn_id == BTN_CONFIRM) {
                 if (currentPage == PAGE_WIFI) {
                     wifi_status = 1;

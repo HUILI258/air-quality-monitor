@@ -31,7 +31,7 @@
 #define configMAX_TASK_NAME_LEN                 12
 
 /* ==================== 内存管理 ==================== */
-#define configTOTAL_HEAP_SIZE                   ( ( size_t ) ( 10 * 1024 ) )  /* 10KB 堆 */
+#define configTOTAL_HEAP_SIZE                   ( ( size_t ) ( 12 * 1024 ) )  /* 12KB 堆：6 个任务 + 队列/互斥量，留余量 */
 #define configAPPLICATION_ALLOCATED_HEAP        0                            /* 使用 FreeRTOS 自带 heap_4.c */
 
 /* ==================== 钩子函数 ==================== */

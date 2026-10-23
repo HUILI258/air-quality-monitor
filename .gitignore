@@ -17,6 +17,11 @@ DebugConfig/
 *.sct
 *.dbgconf
 
+# ===== 本地凭据与日志 =====
+Drivers/ESP8266/secrets.h
+MDK-ARM/*.log
+MDK-ARM/RTE/
+
 # ===== 编辑器/系统 =====
 Thumbs.db
 Desktop.ini

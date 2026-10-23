@@ -72,6 +72,15 @@ extern "C" {
 /* --- CO2 (SCD30) --- */
 /* 与 BH1750/OLED 共用 I2C1(PB6/PB7)，驱动见 Drivers/SCD30/scd30.h */
 
+/* ==================== 实际硬件配置 ==================== */
+/* 当前实际器件：SCD30 + BH1750 + 4 针 OLED + MAX9814 + HC-SR04
+ * + 高电平蜂鸣器 + LED + 按键。
+ * DHT22 / ESP8266 两个可选模块未接，对应功能关闭。 */
+#define HW_ENABLE_BH1750        1
+#define HW_ENABLE_SR04          1
+#define HW_ENABLE_DHT22         0
+#define HW_BUZZER_ACTIVE_HIGH   1   /* 1=高电平响；0=低电平响 */
+
 /* ==================== 系统参数宏 ==================== */
 #define SENSOR_SAMPLE_INTERVAL_MS   5000U
 #define CLOUD_UPLOAD_INTERVAL_MS    60000U

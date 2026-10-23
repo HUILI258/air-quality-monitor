@@ -16,12 +16,19 @@ static ADC_HandleTypeDef hnoise_adc;
 /* ==================== 初始化 ==================== */
 void Noise_Init(void)
 {
-    GPIO_InitTypeDef       gpio = {0};
-    ADC_ChannelConfTypeDef ch   = {0};
+    GPIO_InitTypeDef        gpio = {0};
+    ADC_ChannelConfTypeDef  ch   = {0};
+    RCC_PeriphCLKInitTypeDef clk = {0};
 
-    /* 时钟 */
+    /* 时钟：ADC 时钟必须 <= 14MHz。PCLK2=72MHz，6 分频 = 12MHz。 */
     __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_ADC1_CLK_ENABLE();
+
+    clk.PeriphClockSelection = RCC_PERIPHCLK_ADC;
+    clk.AdcClockSelection    = RCC_ADCPCLK2_DIV6;
+    if (HAL_RCCEx_PeriphCLKConfig(&clk) != HAL_OK) {
+        Error_Handler();
+    }
 
     /* PA1 模拟输入 */
     gpio.Pin  = NOISE_ADC_PIN;

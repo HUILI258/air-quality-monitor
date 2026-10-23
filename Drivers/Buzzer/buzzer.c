@@ -2,7 +2,7 @@
  * @file    buzzer.c
  * @brief   有源蜂鸣器驱动实现
  * @note    PB15 控制，有源蜂鸣器通电即响
- *          STM32 IO 口通过 S8050 NPN 三极管驱动
+ *          当前实际模块为高电平触发（高=响，低=关）
  */
 
 #include "main.h"
@@ -24,12 +24,20 @@ void Buzzer_Init(void)
 
 void Buzzer_On(void)
 {
+#if HW_BUZZER_ACTIVE_HIGH
+    HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, GPIO_PIN_SET);    /* 高电平触发 */
+#else
     HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, GPIO_PIN_RESET);  /* 低电平触发 */
+#endif
 }
 
 void Buzzer_Off(void)
 {
+#if HW_BUZZER_ACTIVE_HIGH
+    HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, GPIO_PIN_RESET);  /* 低电平关闭 */
+#else
     HAL_GPIO_WritePin(BUZZER_PORT, BUZZER_PIN, GPIO_PIN_SET);    /* 高电平关闭 */
+#endif
 }
 
 /**
