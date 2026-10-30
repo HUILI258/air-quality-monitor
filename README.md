@@ -69,13 +69,23 @@
 | LED 红/黄/绿 | PB12/PB13/PB14 → 330 Ω → LED → GND | 高电平点亮 |
 | 蜂鸣器 | VCC=3.3V 或 5V，GND=GND，I/O=PB15 | 高电平触发 |
 | 按键 | PA4/PA5/PA6 → 按键 → GND | 内部上拉 |
-| ST-Link | SWDIO=PA13，SWCLK=PA14，GND=GND | USB 供电时不接 3.3V |
-| DHT22（可选） | VCC=3.3V，GND=GND，DATA=PA0 | DATA 上拉 4.7k–10k |
-| ESP8266（可选） | TX=PA10，RX=PA9，GND=GND | 独立 3.3V/500mA，AT 固件 |
+| ST-Link | SWDIO=PA13，SWCLK=PA14，GND=GND | USB 供电时不接 3.3V / 5V |
 
-![系统接线图](docs/images/system_wiring.png)
+> DHT22、ESP8266 当前未接，不在本接线图集内；需要时再按代码说明补接。
 
-![面包板布局](docs/images/breadboard_layout.png)
+### 接线图集
+
+接线图已按模块拆分；完整系统原理图为 PDF。
+
+| 图 | 内容 |
+|---|---|
+| [00_系统原理图.pdf](docs/images/wiring/00_system_schematic.pdf) | 完整系统原理图，适合打印 |
+| [01_电源与主控.png](docs/images/wiring/01_power_main.png) | 5V/3.3V/GND、Blue Pill、ST-Link |
+| [02_I2C总线.png](docs/images/wiring/02_i2c_bus.png) | SCD30、BH1750、OLED 共用 PB6/PB7 |
+| [03_模拟与距离.png](docs/images/wiring/03_analog_distance.png) | MAX9814、HC-SR04 与 Echo 分压 |
+| [04_LED_蜂鸣器_按键.png](docs/images/wiring/04_led_buzzer_keys.png) | LED、蜂鸣器、3 个按键 |
+
+![I2C 总线接法](docs/images/wiring/02_i2c_bus.png)
 
 ### 6 针 SCD30
 

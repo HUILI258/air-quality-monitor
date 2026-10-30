@@ -41,9 +41,15 @@ DHT22、ESP8266 为可选模块，当前未接、默认关闭。
 - 上排红 3.3 V 与下排红 5 V 绝对不能连在一起。
 - 用万用表确认：上红-上蓝约 3.3 V；下红-下蓝约 5 V；上蓝-下蓝通；上红-下红不通。
 
-![系统接线图](images/system_wiring.png)
+接线图集（`docs/images/wiring/`）：
 
-![面包板布局](images/breadboard_layout.png)
+- [00 系统原理图 PDF](images/wiring/00_system_schematic.pdf)
+- [01 电源与主控](images/wiring/01_power_main.png)
+- [02 I2C 总线](images/wiring/02_i2c_bus.png)
+- [03 模拟与距离](images/wiring/03_analog_distance.png)
+- [04 LED/蜂鸣器/按键](images/wiring/04_led_buzzer_keys.png)
+
+![I2C 总线接法](images/wiring/02_i2c_bus.png)
 
 ---
 
