@@ -71,9 +71,9 @@ void HAL_MspInit(void)
 
   /* System interrupt init*/
 
-  /** DISABLE: JTAG-DP Disabled and SW-DP Disabled
-  */
-  __HAL_AFIO_REMAP_SWJ_DISABLE();
+  /* Keep SWD (PA13/PA14) enabled for ST-Link debugging.
+     Disabling JTAG only frees PA15/PB3/PB4 and does not affect SWD. */
+  __HAL_AFIO_REMAP_SWJ_NOJTAG();
 
   /* USER CODE BEGIN MspInit 1 */
 
