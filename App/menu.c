@@ -107,15 +107,6 @@ void Menu_ShowDetail(const SensorData_t *data)
         OLED_ShowString(42, 3, "-- dB", 0);
     }
 
-    /* 距离 */
-    OLED_ShowString(0, 4, "Dist:", 0);
-    if (data->distance > -900) {
-        OLED_ShowNum(36, 4, (int32_t)data->distance, 3);
-        OLED_ShowString(58, 4, "cm", 0);
-    } else {
-        OLED_ShowString(36, 4, "-- cm", 0);
-    }
-
     /* AQI + 进度条 */
     OLED_ShowString(0, 5, "AQI:", 0);
     OLED_ShowNum(30, 5, (int32_t)data->aqi, 3);

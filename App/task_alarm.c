@@ -19,7 +19,6 @@
 #define FLAG_TEMP   0x02U
 #define FLAG_NOISE  0x04U
 #define FLAG_AQI    0x08U
-#define FLAG_DIST   0x10U
 
 /* 非阻塞发送蜂鸣指令 */
 static void Alarm_Beep(uint8_t times, uint16_t on_ms, uint16_t off_ms)
@@ -51,9 +50,8 @@ void AlarmTask_Run(void *pvParameters)
         if (local.temperature > ALARM_TEMP_HIGH)                        flags |= FLAG_TEMP;
         if (local.noise_db > ALARM_NOISE_HIGH && local.noise_db > 0.0f) flags |= FLAG_NOISE;
         if (local.aqi     > ALARM_AQI_HIGH)                            flags |= FLAG_AQI;
-        if (local.distance < ALARM_DIST_CLOSE && local.distance > 0.0f) flags |= FLAG_DIST;
 
-        /* ====== 蜂鸣器：仅上升沿触发（优先级：CO2/AQI > 温度 > 噪声 > 靠近） ====== */
+        /* ====== 蜂鸣器：仅上升沿触发（优先级：CO2/AQI > 温度 > 噪声） ====== */
         uint8_t rise = flags & (uint8_t)(~prev_flags);
         if (rise & (FLAG_CO2 | FLAG_AQI)) {
             Alarm_Beep(3, 200, 200);   /* 滴滴滴三声 */
@@ -61,8 +59,6 @@ void AlarmTask_Run(void *pvParameters)
             Alarm_Beep(2, 300, 200);
         } else if (rise & FLAG_NOISE) {
             Alarm_Beep(2, 150, 150);
-        } else if (rise & FLAG_DIST) {
-            Alarm_Beep(1, 100, 0);
         }
         prev_flags = flags;
 
@@ -79,13 +75,6 @@ void AlarmTask_Run(void *pvParameters)
             LED_On(LED_YELLOW);
         } else {
             LED_Off(LED_YELLOW);
-        }
-
-        /* ====== 绿灯：有人靠近 ====== */
-        if (flags & FLAG_DIST) {
-            LED_On(LED_GREEN);
-        } else {
-            LED_Off(LED_GREEN);
         }
     }
 }

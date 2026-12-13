@@ -59,7 +59,7 @@ void CloudTask_Run(void *pvParameters)
 
             xSemaphoreTakeRecursive(UART_Mutex, portMAX_DELAY);
             ESP8266_SendData(local.temperature, local.humidity,
-                             local.light, local.distance);
+                             local.light, 0.0f);
             xSemaphoreGiveRecursive(UART_Mutex);
         }
     }

@@ -12,7 +12,6 @@
 #include "main.h"
 #include "gpio.h"
 #include "i2c.h"
-#include "tim.h"
 #include "usart.h"
 
 /* ==================== 全局变量 ==================== */
@@ -39,7 +38,6 @@ int main(void)
     g_sensorData.temperature = -999.0f;
     g_sensorData.humidity    = -999.0f;
     g_sensorData.light       = -999.0f;
-    g_sensorData.distance    = -999.0f;
     g_sensorData.co2         = -999.0f;
     g_sensorData.noise_db    = -999.0f;
 
@@ -52,7 +50,6 @@ int main(void)
     /* 外设初始化（CubeMX 生成） */
     MX_GPIO_Init();
     MX_I2C1_Init();
-    MX_TIM3_Init();
     MX_USART1_UART_Init();
 
     /* 上电先探测 I2C 设备，结果会显示在启动画面，便于接线排查 */
@@ -68,9 +65,6 @@ int main(void)
 #endif
     (void)SCD30_Init(&I2C_BUS);  /* CO2+温湿度 (I2C)，失败时 SensorTask 会把 co2 置 -999 */
     Noise_Init();            /* 噪声传感器 (ADC1) */
-#if HW_ENABLE_SR04
-    SR04_Init();
-#endif
     // ESP8266_Init 移到 CloudTask 内（调度器启动后执行）
     Button_Init();
     Buzzer_Init();           /* 蜂鸣器（当前高电平触发） */
@@ -82,11 +76,6 @@ int main(void)
     OLED_ShowString(0, 2, "Air Quality v1.1", 0);
     OLED_ShowString(0, 4, "I2C", 0);
     OLED_ShowString(0, 5, i2c_line, 0);
-#if HW_ENABLE_SR04
-    OLED_ShowString(0, 6, "DIST ON", 0);
-#else
-    OLED_ShowString(0, 6, "DIST OFF", 0);
-#endif
     OLED_Refresh();
     HAL_Delay(2500);
     OLED_Clear();

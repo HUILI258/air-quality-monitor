@@ -50,7 +50,7 @@ void MX_GPIO_Init(void)
 
   /*--- 初始输出电平：全部拉低 ---*/
   HAL_GPIO_WritePin(GPIOA, DHT22_PIN, GPIO_PIN_SET);       /* DHT22总线空闲=高 */
-  HAL_GPIO_WritePin(GPIOB, SR04_TRIG_PIN | LED_RED_PIN | LED_YELLOW_PIN
+  HAL_GPIO_WritePin(GPIOB, LED_RED_PIN | LED_YELLOW_PIN
                           | LED_GREEN_PIN, GPIO_PIN_RESET);
 #if HW_BUZZER_ACTIVE_HIGH
   HAL_GPIO_WritePin(GPIOB, BUZZER_PIN, GPIO_PIN_RESET);       /* 高电平触发模块：初始低=关 */
@@ -70,13 +70,6 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*--- PB0: HC-SR04 Trig 推挽输出 ---*/
-  GPIO_InitStruct.Pin = SR04_TRIG_PIN;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /*--- PB12/PB13/PB14: LED红黄绿 ---*/
   GPIO_InitStruct.Pin = LED_RED_PIN | LED_YELLOW_PIN | LED_GREEN_PIN;

@@ -36,14 +36,6 @@ extern "C" {
 #define DHT22_PORT                  GPIOA
 #define DHT22_PIN                   GPIO_PIN_0
 
-/* --- HC-SR04 --- */
-#define SR04_TRIG_PORT              GPIOB
-#define SR04_TRIG_PIN               GPIO_PIN_0
-#define SR04_ECHO_PORT              GPIOB
-#define SR04_ECHO_PIN               GPIO_PIN_1
-#define SR04_TIM                    (&htim3)
-#define SR04_TIM_CHANNEL            TIM_CHANNEL_4
-
 /* --- UART1: ESP8266 --- */
 #define ESP_UART                    huart1
 
@@ -73,11 +65,10 @@ extern "C" {
 /* 与 BH1750/OLED 共用 I2C1(PB6/PB7)，驱动见 Drivers/SCD30/scd30.h */
 
 /* ==================== 实际硬件配置 ==================== */
-/* 当前实际器件：SCD30 + BH1750 + 4 针 OLED + MAX9814 + HC-SR04
+/* 当前实际器件：SCD30 + BH1750 + 4 针 OLED + MAX9814
  * + 高电平蜂鸣器 + LED + 按键。
- * DHT22 / ESP8266 两个可选模块未接，对应功能关闭。 */
+ * DHT22 / ESP8266 未接，对应功能关闭；HC-SR04 已从工程移除。 */
 #define HW_ENABLE_BH1750        1
-#define HW_ENABLE_SR04          1
 #define HW_ENABLE_DHT22         0
 #define HW_BUZZER_ACTIVE_HIGH   1   /* 1=高电平响；0=低电平响 */
 
@@ -90,7 +81,6 @@ extern "C" {
 /* ==================== 报警阈值 ==================== */
 #define ALARM_TEMP_HIGH             30.0f
 #define ALARM_HUMI_LOW              30.0f
-#define ALARM_DIST_CLOSE            20.0f
 #define ALARM_CO2_HIGH              1000.0f   /* CO2 超标 ppm */
 #define ALARM_NOISE_HIGH            55.0f     /* 噪声超标 dB(相对) */
 #define ALARM_AQI_HIGH              75.0f     /* 综合指数超标 */
@@ -100,7 +90,6 @@ typedef struct {
     float temperature;
     float humidity;
     float light;
-    float distance;
     float co2;          /* 二氧化碳浓度 ppm (SCD30) */
     float noise_db;     /* 相对噪声 dB (MAX9814) */
     float aqi;          /* 综合环境指数 0~100 */
@@ -114,13 +103,11 @@ extern volatile uint32_t g_sysTick;
 
 extern I2C_HandleTypeDef  hi2c1;
 extern UART_HandleTypeDef huart1;
-extern TIM_HandleTypeDef  htim3;
 
 /* ==================== 驱动层头文件 ==================== */
 #include "oled.h"
 #include "dht22.h"
 #include "bh1750.h"
-#include "hc_sr04.h"
 #include "esp8266.h"
 #include "button.h"
 #include "buzzer.h"

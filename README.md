@@ -1,8 +1,8 @@
 # STM32F103 室内空气质量监测终端
 
-基于 **STM32F103C8T6 + HAL 库 + FreeRTOS** 的室内环境监测系统，采集 **CO₂、温湿度、光照、噪声、距离**，OLED 实时显示，阈值超标时声光报警，并计算**综合环境指数（AQI）**。
+基于 **STM32F103C8T6 + HAL 库 + FreeRTOS** 的室内环境监测系统，采集 **CO₂、温湿度、光照、噪声**，OLED 实时显示，阈值超标时声光报警，并计算**综合环境指数（AQI）**。
 
-> 本项目由 [EnvMonitor](https://github.com/kennySzhucheng/EnvMonitor) 骨架扩展而来，新增 SCD30（CO₂）、MAX9814（噪声）、HC-SR04（距离）驱动与综合指数计算。详见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+> 本项目由 [EnvMonitor](https://github.com/kennySzhucheng/EnvMonitor) 骨架扩展而来，新增 SCD30（CO₂）、MAX9814（噪声）驱动与综合指数计算。详见 [ATTRIBUTION.md](ATTRIBUTION.md)。
 
 ---
 
@@ -17,7 +17,6 @@
 | 光照 | BH1750（GY-302） | I²C 0x23，ADDR 接地 |
 | 显示 | OLED SSD1306 **4 针** | I²C 0x3C，VCC 3.3 V |
 | 噪声 | MAX9814 | 模拟输出 → PA1（ADC1_IN1） |
-| 距离 | HC-SR04 | 5 V 供电，Trig=PB0，Echo 分压→PB1 |
 | 蜂鸣器 | **高电平触发**有源蜂鸣器模块 | I/O → PB15 |
 | 指示 | 红/黄/绿 LED | PB12/PB13/PB14，各串 330 Ω |
 | 输入 | 3 个按键 | PA4/PA5/PA6 → GND |
@@ -27,10 +26,9 @@
 
 - **SCD30 改为 6 针模块**：`VIN/GND/SDA/SCL/RDY/3Vo`，只接 4 根；`RDY`、`3Vo` 空着，没有 `SEL`。
 - **蜂鸣器改为高电平触发**：PB15 高=响，低=关；上电初始低。
-- **HC-SR04 已启用**：开机显示 `DIST ON`；绿色 LED 在 <20 cm 时亮。
+- **HC-SR04 已移除**：工程不再使用测距传感器，PB0/PB1 和 TIM3 已移除。
 - **DHT22 / ESP8266 未接**：`HW_ENABLE_DHT22=0`；ESP8266 上云仍为可选。
 - **新增 I²C 上电自检**：显示 `61:Y 23:Y 3C:Y`，便于接线排查。
-- **新增距离显示**：详情页（2/5）显示 `Dist`。
 - **ADC 时钟修正**：`Noise_Init()` 补 `RCC_ADCPCLK2_DIV6`，ADC 12 MHz。
 - **FreeRTOS 堆调整**：10 KB → 12 KB，避免任务创建时堆不足。
 
@@ -45,9 +43,8 @@
 | SCD30 | CO₂ 浓度（ppm）+ 温度 + 湿度，I²C，带 CRC8 校验 |
 | BH1750 | 环境光照强度（lux），I²C |
 | MAX9814 | 环境噪声，模拟输出 → ADC 采样 → RMS → 相对 dB |
-| HC-SR04 | 超声波距离，绿色 LED 做 <20 cm 靠近指示 |
 | OLED SSD1306 | 0.96 寸 I²C 屏，5 页菜单：主页/详情/设置/WiFi/关于 |
-| 三色 LED | 红=CO₂/AQI/高温；黄=噪声/低湿；绿=有人靠近 |
+| 三色 LED | 红=CO₂/AQI/高温；黄=噪声/低湿；绿=启动指示 |
 | 蜂鸣器 | 报警条件上升沿触发，队列异步播放，不阻塞 |
 | 综合指数 AQI | CO₂/噪声/温湿度加权，0~100 + 优/良/中/差等级 |
 | DHT22（可选） | SCD30 失效时回退提供温湿度，默认关闭 |
@@ -65,7 +62,6 @@
 | BH1750 | VCC=3.3V，GND=GND，SCL=PB6，SDA=PB7，ADDR=GND | 地址 0x23 |
 | OLED SSD1306 | VCC=3.3V，GND=GND，SCL=PB6，SDA=PB7 | 地址 0x3C |
 | MAX9814 | VDD=3.3V，GND=GND，OUT=PA1 | ADC1_IN1；GAIN/AGC 先悬空 |
-| HC-SR04 | VCC=5V，GND=GND，TRIG=PB0，ECHO=分压后接 PB1 | Echo 必须 1k/2k 分压 |
 | LED 红/黄/绿 | PB12/PB13/PB14 → 330 Ω → LED → GND | 高电平点亮 |
 | 蜂鸣器 | VCC=3.3V 或 5V，GND=GND，I/O=PB15 | 高电平触发 |
 | 按键 | PA4/PA5/PA6 → 按键 → GND | 内部上拉 |
@@ -75,14 +71,13 @@
 
 ### 接线图集
 
-接线图已按模块拆分；完整系统原理图为 PDF。
+接线图已按模块拆分。
 
 | 图 | 内容 |
 |---|---|
-| [00_系统原理图.pdf](docs/images/wiring/00_system_schematic.pdf) | 完整系统原理图，适合打印 |
 | [01_电源与主控.png](docs/images/wiring/01_power_main.png) | 5V/3.3V/GND、Blue Pill、ST-Link |
 | [02_I2C总线.png](docs/images/wiring/02_i2c_bus.png) | SCD30、BH1750、OLED 共用 PB6/PB7 |
-| [03_模拟与距离.png](docs/images/wiring/03_analog_distance.png) | MAX9814、HC-SR04 与 Echo 分压 |
+| [03_模拟噪声.png](docs/images/wiring/03_analog_noise.png) | MAX9814 噪声接线 |
 | [04_LED_蜂鸣器_按键.png](docs/images/wiring/04_led_buzzer_keys.png) | LED、蜂鸣器、3 个按键 |
 
 ![I2C 总线接法](docs/images/wiring/02_i2c_bus.png)
@@ -100,24 +95,12 @@
 
 模块自带 10 kΩ I²C 上拉；如果总线较长或读数不稳，可再给 PB6/PB7 各并一只 4.7 kΩ 到 3.3 V。不要上拉到 5 V。
 
-### HC-SR04 Echo 分压
-
-```text
-HC-SR04 ECHO ──[1 kΩ]──┬──> PB1
-                       │
-                     [2 kΩ]
-                       │
-                      GND
-```
-
-PB1 不是 5 V 容忍脚，Echo 不能直接接 PB1。1 kΩ 在上（Echo→节点），2 kΩ 在下（节点→GND），节点接 PB1。
-
 ### 电源
 
 - 3.3 V：BH1750、OLED、MAX9814、LED、按键上拉。
-- 5 V：HC-SR04、SCD30 VIN、（按模块）蜂鸣器。
+- 5 V：SCD30 VIN、（按模块）蜂鸣器。
 - 所有 GND 共地。
-- 推荐 USB 给 Blue Pill 供电；ST-Link 只接 SWDIO/SWCLK/GND。只用 ST-Link 3.3 V 时 5 V 轨没有电，HC-SR04 不能工作。
+- 推荐 USB 给 Blue Pill 供电；ST-Link 只接 SWDIO/SWCLK/GND。只用 ST-Link 3.3 V 时 5 V 轨没有电。
 
 ---
 
@@ -125,7 +108,7 @@ PB1 不是 5 V 容忍脚，Echo 不能直接接 PB1。1 kΩ 在上（Echo→节�
 
 ```text
 App/                应用层任务与逻辑
-  task_sensor.c     采集任务(5s)：SCD30 + BH1750 + MAX9814 + HC-SR04 + AQI
+  task_sensor.c     采集任务(5s)：SCD30 + BH1750 + MAX9814 + AQI
   task_alarm.c      报警任务(500ms)：阈值判断 + LED + 蜂鸣器(边沿触发)
   task_display.c    显示任务(1s)：OLED 菜单渲染
   task_buzzer.c     蜂鸣器任务：队列驱动
@@ -133,7 +116,7 @@ App/                应用层任务与逻辑
 Drivers/
   SCD30/scd30.c     自写 SCD30 驱动（HAL I²C + CRC8）
   Noise/noise.c     MAX9814 噪声驱动（ADC1 + RMS）
-  BH1750/ OLED/ Buzzer/ LED/ DHT22/ HC_SR04/ ESP8266 ...
+  BH1750/ OLED/ Buzzer/ LED/ DHT22/ ESP8266 ...
 Core/               main.c / main.h / i2c.c / gpio.c
 MDK-ARM/            Keil MDK 工程 EnvMonitor.uvprojx
 ```
@@ -194,7 +177,6 @@ Air Quality v1.1
 
 I2C
 61:Y 23:Y 3C:Y
-DIST ON
 ```
 
 | 显示 | 含义 |
@@ -202,7 +184,6 @@ DIST ON
 | 61:Y | SCD30 应答 |
 | 23:Y | BH1750 应答 |
 | 3C:Y | OLED 应答 |
-| DIST ON | HC-SR04 已启用 |
 | 任一 `-` | 对应模块没认到，先查该模块 |
 
 如果 `61:-`，先查 SCD30 的 `VIN=5V`、`GND`、`SDA→PB7`、`SCL→PB6`；`RDY/3Vo` 空着，6 针模块没有 `SEL`。
@@ -222,7 +203,7 @@ AQI:xx Good
 WiFi:--      [1/5]
 ```
 
-首轮采样前显示 `--` 是正常的；上电 5–10 秒后出第一组数据。距离不在主页面，按 KEY1 翻到详情页（2/5）看 `Dist`。
+首轮采样前显示 `--` 是正常的；上电 5–10 秒后出第一组数据。
 
 ### 逐项测试
 
@@ -233,8 +214,6 @@ WiFi:--      [1/5]
 | 温湿度 | 看 T/H | 接近室温/环境湿度 |
 | 光照 | 遮住 BH1750，再用手机灯照 | Lux 明显变小/变大 |
 | 噪声 | 安静时看 dB；拍手/说话 | dB 上升；>55 黄灯亮、蜂鸣器两声 |
-| 距离 | 手掌离 HC-SR04 约 10 cm，按 KEY1 看 Dist | Dist 约 10 cm |
-| 绿灯 | 手掌靠近 <20 cm | 绿灯亮、蜂鸣器一声 |
 | 红灯 | CO₂>1000 或 AQI>75 或温度>30 | 红灯亮 |
 | 黄灯 | 噪声>55 或湿度<30% | 黄灯亮 |
 | 按键 | 按 KEY1/KEY3 | 页面循环/回主页 |
@@ -249,7 +228,6 @@ WiFi:--      [1/5]
 | 综合指数高 | >75 | 红灯 |
 | 温度高 | >30°C | 红灯 |
 | 湿度低 | <30 %RH | 黄灯 |
-| 距离近 | <20 cm | 绿灯 + 蜂鸣器一声 |
 
 AQI 是本工程自定义加权指数，不是国家空气质量指数；噪声 dB 是相对值，未做声压级校准。SCD30 默认开启自动基线校准（ASC），长期室内使用建议每周放室外新鲜空气 10–20 分钟。
 
@@ -266,7 +244,6 @@ AQI 是本工程自定义加权指数，不是国家空气质量指数；噪声 
 | CO₂ 一直 -- | SCD30 供电/I²C | 确认 61:Y；换短杜邦线；VIN 5V 稳定 |
 | Lux 一直 -- | BH1750 | ADDR→GND；VCC=3.3V |
 | 噪声 0/66 | MAX9814 | OUT→PA1；VDD=3.3V；GND 共地 |
-| Dist 一直 --/0/450 | HC-SR04 | 5V、TRIG→PB0、ECHO→1k/2k→PB1、共地 |
 | 蜂鸣器一直响 | 触发极性 | 高电平模块；检查 PB15 是否被拉高 |
 | 蜂鸣器不响 | VCC/极性 | 有源模块；高电平触发；VCC 3.3/5V |
 | 按键没反应 | 按键另一端 | 必须接 GND；PA4/5/6 |
@@ -280,12 +257,10 @@ AQI 是本工程自定义加权指数，不是国家空气质量指数；噪声 
 
 ```c
 #define HW_ENABLE_BH1750        1   /* 有 BH1750 */
-#define HW_ENABLE_SR04          1   /* 有 HC-SR04 */
 #define HW_ENABLE_DHT22         0   /* 没有 DHT22 */
 #define HW_BUZZER_ACTIVE_HIGH   1   /* 高电平触发蜂鸣器 */
 ```
 
-- 没有 HC-SR04：把 `HW_ENABLE_SR04` 改成 `0`，开机显示 `DIST OFF`。
 - 低电平蜂鸣器：把 `HW_BUZZER_ACTIVE_HIGH` 改成 `0`。
 - 补 DHT22：`HW_ENABLE_DHT22=1`，DATA→PA0，并加上拉到 3.3V。
 
@@ -306,7 +281,8 @@ AQI 是本工程自定义加权指数，不是国家空气质量指数；噪声 
 
 ## 更新记录
 
-- 2026-10-23：适配 6 针 SCD30、BH1750、HC-SR04、高电平蜂鸣器；增加距离显示和 I²C 自检；修复 ADC 时钟；FreeRTOS 堆调整为 12 KB；补充烧录、测试和故障排查文档。
+- 2026-12-13：移除 HC-SR04 测距及 TIM3 捕获，删除距离显示和绿灯靠近报警；保留 SCD30、BH1750、MAX9814、OLED、LED/蜂鸣器/按键。
+- 2026-10-23：适配 6 针 SCD30、BH1750、高电平蜂鸣器；增加 I²C 自检；修复 ADC 时钟；FreeRTOS 堆调整为 12 KB；补充烧录、测试和故障排查文档。
 
 ---
 
