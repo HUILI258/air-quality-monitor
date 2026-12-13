@@ -6,7 +6,7 @@
 
 | 组成部分 | 来源 | 许可 |
 |----------|------|------|
-| 工程骨架（FreeRTOS 任务框架、OLED/BH1750/Buzzer/LED/DHT22/HC-SR04/ESP8266 驱动、菜单） | [kennySzhucheng/EnvMonitor](https://github.com/kennySzhucheng/EnvMonitor) | 未声明（作者公开发布的练习项目，个人/学习使用；若商用请先联系作者） |
+| 工程骨架（FreeRTOS 任务框架、OLED/BH1750/Buzzer/LED/DHT22/ESP8266 驱动、菜单） | [kennySzhucheng/EnvMonitor](https://github.com/kennySzhucheng/EnvMonitor) | 未声明（作者公开发布的练习项目，个人/学习使用；若商用请先联系作者） |
 | SCD30 驱动（`Drivers/SCD30/`，自写实现） | 协议依据 [Sensirion SCD30 Datasheet](https://sensirion.com/products/catalog/SCD30)；参考 [cherifon/STM32_SDC30_CO2_Sensor](https://github.com/cherifon/STM32_SDC30_CO2_Sensor)（MIT）与 [jdtadeusz/System_pomiarowy_SCD30](https://github.com/jdtadeusz/System_pomiarowy_SCD30) | 本项目实现为 MIT |
 | MAX9814 噪声驱动（`Drivers/Noise/`，自写实现） | 无外部依赖 | MIT |
 | 综合指数（`App/aqi.*`，自写实现） | 无外部依赖 | MIT |

@@ -175,6 +175,6 @@ void Menu_ShowAbout(void)
     OLED_ShowString(0, 3, "STM32F103C8T6", 0);
     OLED_ShowString(0, 4, "SCD30 BH1750", 0);
     OLED_ShowString(0, 5, "MAX9814 OLED", 0);
-    OLED_ShowString(0, 6, "DHT22 HC-SR04", 0);
+    OLED_ShowString(0, 6, "DHT22 optional", 0);
     OLED_ShowString(78, 7, "[5/5]", 0);
 }
